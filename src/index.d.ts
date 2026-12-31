@@ -520,8 +520,8 @@ export class SignaturePacket extends BasePacket {
   public preferredAEADAlgorithms: Enums['aead'][] | null;
   public revoked: null | boolean;
   public rawNotations: RawNotation[];
-  public sign(key: AnySecretKeyPacket, data: Uint8Array, date?: Date, detached?: boolean): Promise<void>;
-  public verify(key: AnyKeyPacket, signatureType: Enums['signature'], data: Uint8Array | object, date?: Date, detached?: boolean, config?: Config): Promise<void>; // throws on error
+  public sign(key: AnySecretKeyPacket, data: LiteralDataPacket | DataForSignatureOverKey, date?: Date, detached?: boolean): Promise<void>;
+  public verify(key: AnyKeyPacket, signatureType: Enums['signature'], data: LiteralDataPacket | DataForSignatureOverKey, date?: Date, detached?: boolean, config?: Config): Promise<void>; // throws on error
   public isExpired(date?: Date): boolean;
   public getExpirationTime(): Date | typeof Infinity;
 }
@@ -538,6 +538,18 @@ export interface RawNotation {
   humanReadable: boolean;
   critical: boolean;
 }
+
+/**
+ * Data for signatures made over a key:
+ * - certifications (and their revocations)
+ * - subkey and primary key bindings (and their revocations)
+ * - direct-key signatures and key revocations
+ */
+type DataForSignatureOverKey =
+  { key: AnyKeyPacket } |
+  { key: AnyKeyPacket, bind: AnyKeyPacket } |
+  { key: AnyKeyPacket, userID: UserIDPacket } |
+  { key: AnyKeyPacket, userAttribute: UserAttributePacket };
 
 export class TrustPacket extends BasePacket {
   static readonly tag: typeof enums.packet.trust;

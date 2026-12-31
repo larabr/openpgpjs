@@ -532,7 +532,7 @@ export function isEmailAddress(data: string) {
  * Normalize line endings to <CR><LF>
  * Support any encoding where CR=0x0D, LF=0x0A
  */
-export function canonicalizeEOL(data: Uint8Array) {
+export function canonicalizeEOL<T extends MaybeStream<Uint8Array>>(data: T) {
   const CR = 13;
   const LF = 10;
   let carryOverCR = false;
@@ -582,7 +582,7 @@ export function canonicalizeEOL(data: Uint8Array) {
  * Convert line endings from canonicalized <CR><LF> to native <LF>
  * Support any encoding where CR=0x0D, LF=0x0A
  */
-export function nativeEOL(data: Uint8Array) {
+export function nativeEOL<T extends MaybeStream<Uint8Array>>(data: T) {
   const CR = 13;
   const LF = 10;
   let carryOverCR = false;
