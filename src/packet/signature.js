@@ -88,6 +88,7 @@ class SignaturePacket {
     this.revocationKeyAlgorithm = null;
     this.revocationKeyFingerprint = null;
     this.issuerKeyID = new KeyID();
+    /** @type {Array<{ name: string, value: Uint8Array, humanReadable: boolean, critical: boolean }>} */
     this.rawNotations = [];
     this.notations = {};
     this.preferredHashAlgorithms = null;

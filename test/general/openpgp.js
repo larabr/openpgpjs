@@ -1014,6 +1014,12 @@ tcG6GJv2+b4AAAAArsoQsjYTuW5MTLHJHOsyCU6NEHNQOg7Nsfeo5ozGUMyA+dQ8
 P/Jw7V2qVfK881ZZI4oLMdy6LhmhyuAYvC1iKp1K6iXBPron7gX8rpR797t/vgA=
 -----END PGP PRIVATE KEY BLOCK-----`;
 
+/**
+ * @param {(
+ *   modifyCompressionEncryptOptions: <T extends object>(options: T) => T,
+ *   verifyCompressionDecrypted: () => void
+ * ) => void} tests
+ */
 function withCompression(tests) {
   const compressionTypes = Object.values(openpgp.enums.compression);
 
@@ -3827,22 +3833,18 @@ XfA3pqV4mTzF
 
           it('should encrypt and decrypt with one password (larger message)', async function () {
             const largerPlaintext = new Uint8Array(100_000);
-            const encOpt = modifyCompressionEncryptOptions({
+            const encrypted = await openpgp.encrypt(modifyCompressionEncryptOptions({
               message: await openpgp.createMessage({ binary: largerPlaintext }),
               passwords: password1
-            });
-            const decOpt = {
+            }));
+            const decrypted = await openpgp.decrypt({
+              message: await openpgp.readMessage({ armoredMessage: encrypted }),
               passwords: password1,
               format: 'binary'
-            };
-            return openpgp.encrypt(encOpt).then(async function (encrypted) {
-              decOpt.message = await openpgp.readMessage({ armoredMessage: encrypted });
-              return openpgp.decrypt(decOpt);
-            }).then(function (decrypted) {
-              expect(util.equalsUint8Array(decrypted.data, largerPlaintext)).to.be.true;
-              expect(decrypted.signatures.length).to.equal(0);
-              verifyCompressionDecrypted(decrypted);
             });
+            expect(util.equalsUint8Array(decrypted.data, largerPlaintext)).to.be.true;
+            expect(decrypted.signatures.length).to.equal(0);
+            verifyCompressionDecrypted(decrypted);
           });
 
           it('Streaming encrypt and decrypt small message roundtrip', async function() {
