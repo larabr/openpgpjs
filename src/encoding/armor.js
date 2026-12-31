@@ -18,7 +18,7 @@
 // Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
 
 import { transform as streamTransform, transformPair as streamTransformPair, getReader as streamGetReader, getWriter as streamGetWriter, isArrayStream, readToEnd as streamReadToEnd, passiveClone as streamPassiveClone } from '@openpgp/web-stream-tools';
-import { encode as encodeBase64, decode as decodeBase64 } from './base64.js';
+import { encode as encodeBase64, decode as decodeBase64 } from './base64.ts';
 import enums from '../enums.ts';
 import { concat as streamConcat, printDebugError, removeTrailingSpaces } from '../util.ts';
 import defaultConfig from '../config.ts';

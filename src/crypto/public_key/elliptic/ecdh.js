@@ -26,7 +26,7 @@ import * as aesKW from '../../aes_kw.js';
 import { computeDigest } from '../../hash/index.js';
 import enums from '../../../enums.ts';
 import * as util from '../../../util.ts';
-import { b64ToUint8Array } from '../../../encoding/base64.js';
+import { base64ToUint8Array } from '../../../encoding/base64.ts';
 import * as pkcs5 from '../../pkcs5.js';
 import { getCipherParams } from '../../cipher/index.js';
 import { generateEphemeralEncryptionMaterial as ecdhXGenerateEphemeralEncryptionMaterial, recomputeSharedSecret as ecdhXRecomputeSharedSecret } from './ecdh_x.js';
@@ -279,7 +279,7 @@ async function webPrivateEphemeralKey(curve, V, Q, d) {
   );
   [S, secret] = await Promise.all([S, secret]);
   const sharedKey = new Uint8Array(S);
-  const secretKey = b64ToUint8Array(secret.d, true);
+  const secretKey = base64ToUint8Array(secret.d, true);
   return { secretKey, sharedKey };
 }
 

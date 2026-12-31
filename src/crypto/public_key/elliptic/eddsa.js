@@ -24,7 +24,7 @@
 import * as util from '../../../util.ts';
 import enums from '../../../enums.ts';
 import { getRandomBytes } from '../../random.js';
-import { b64ToUint8Array, uint8ArrayToB64 } from '../../../encoding/base64.js';
+import { base64ToUint8Array, uint8ArrayToBase64 } from '../../../encoding/base64.ts';
 
 
 /**
@@ -51,8 +51,8 @@ export async function generate(algo) {
         const publicKey = await webCrypto.exportKey('jwk', webCryptoKey.publicKey);
 
         return {
-          A: new Uint8Array(b64ToUint8Array(publicKey.x)),
-          seed: b64ToUint8Array(privateKey.d, true)
+          A: new Uint8Array(base64ToUint8Array(publicKey.x, true)),
+          seed: base64ToUint8Array(privateKey.d, true)
         };
       } catch (err) {
         if (err.name !== 'NotSupportedError') {
@@ -238,7 +238,7 @@ const publicKeyToJWK = (algo, publicKey) => {
       const jwk = {
         kty: 'OKP',
         crv: 'Ed25519',
-        x: uint8ArrayToB64(publicKey, true),
+        x: uint8ArrayToBase64(publicKey, true),
         ext: true
       };
       return jwk;
@@ -252,7 +252,7 @@ const privateKeyToJWK = (algo, publicKey, privateKey) => {
   switch (algo) {
     case enums.publicKey.ed25519: {
       const jwk = publicKeyToJWK(algo, publicKey);
-      jwk.d = uint8ArrayToB64(privateKey, true);
+      jwk.d = uint8ArrayToBase64(privateKey, true);
       return jwk;
     }
     default:

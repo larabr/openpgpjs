@@ -10,7 +10,7 @@ import enums from '../../../enums.ts';
 import * as util from '../../../util.ts';
 import computeHKDF from '../../hkdf.js';
 import { getCipherParams } from '../../cipher/index.js';
-import { b64ToUint8Array, uint8ArrayToB64 } from '../../../encoding/base64.js';
+import { base64ToUint8Array, uint8ArrayToBase64 } from '../../../encoding/base64.ts';
 
 const HKDF_INFO = {
   x25519: util.encodeUTF8('OpenPGP X25519'),
@@ -47,8 +47,8 @@ export async function generate(algo) {
         }
 
         return {
-          A: new Uint8Array(b64ToUint8Array(publicKey.x)),
-          k: b64ToUint8Array(privateKey.d)
+          A: new Uint8Array(base64ToUint8Array(publicKey.x, true)),
+          k: base64ToUint8Array(privateKey.d, true)
         };
       } catch (err) {
         if (err.name !== 'NotSupportedError') {
@@ -232,7 +232,7 @@ export async function generateEphemeralEncryptionMaterial(algo, recipientA) {
         );
         return {
           sharedSecret: new Uint8Array(sharedSecretBuffer),
-          ephemeralPublicKey: new Uint8Array(b64ToUint8Array(ephemeralPublicKeyJwt.x))
+          ephemeralPublicKey: new Uint8Array(base64ToUint8Array(ephemeralPublicKeyJwt.x, true))
         };
       } catch (err) {
         if (err.name !== 'NotSupportedError') {
@@ -314,7 +314,7 @@ function publicKeyToJWK(algo, publicKey) {
       const jwk = {
         kty: 'OKP',
         crv: 'X25519',
-        x: uint8ArrayToB64(publicKey, true),
+        x: uint8ArrayToBase64(publicKey, true),
         ext: true
       };
       return jwk;
@@ -328,7 +328,7 @@ function privateKeyToJWK(algo, publicKey, privateKey) {
   switch (algo) {
     case enums.publicKey.x25519: {
       const jwk = publicKeyToJWK(algo, publicKey);
-      jwk.d = uint8ArrayToB64(privateKey, true);
+      jwk.d = uint8ArrayToBase64(privateKey, true);
       return jwk;
     }
     default:

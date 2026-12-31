@@ -22,7 +22,7 @@
  */
 import enums from '../../../enums.ts';
 import * as util from '../../../util.ts';
-import { uint8ArrayToB64, b64ToUint8Array } from '../../../encoding/base64.js';
+import { uint8ArrayToBase64, base64ToUint8Array } from '../../../encoding/base64.ts';
 import OID from '../../../type/oid.js';
 import { UnsupportedError } from '../../../packet/packet.js';
 import { generate as eddsaGenerate } from './eddsa.js';
@@ -315,7 +315,7 @@ async function webGenKeyPair(name, wireFormatLeadingByte) {
 
   return {
     publicKey: jwkToRawPublic(publicKey, wireFormatLeadingByte),
-    privateKey: b64ToUint8Array(privateKey.d, true)
+    privateKey: base64ToUint8Array(privateKey.d, true)
   };
 }
 
@@ -343,8 +343,8 @@ function nodeGenKeyPair(name, expectedPayloadSize) {
  * @returns {Uint8Array} Raw public key.
  */
 function jwkToRawPublic(jwk, wireFormatLeadingByte) {
-  const bufX = b64ToUint8Array(jwk.x);
-  const bufY = b64ToUint8Array(jwk.y);
+  const bufX = base64ToUint8Array(jwk.x, true);
+  const bufY = base64ToUint8Array(jwk.y, true);
   const publicKey = new Uint8Array(bufX.length + bufY.length + 1);
   publicKey[0] = wireFormatLeadingByte;
   publicKey.set(bufX, 1);
@@ -367,8 +367,8 @@ function rawPublicToJWK(payloadSize, name, publicKey) {
   const jwk = {
     kty: 'EC',
     crv: name,
-    x: uint8ArrayToB64(bufX, true),
-    y: uint8ArrayToB64(bufY, true),
+    x: uint8ArrayToBase64(bufX, true),
+    y: uint8ArrayToBase64(bufY, true),
     ext: true
   };
   return jwk;
@@ -384,6 +384,6 @@ function rawPublicToJWK(payloadSize, name, publicKey) {
  */
 function privateToJWK(payloadSize, name, publicKey, privateKey) {
   const jwk = rawPublicToJWK(payloadSize, name, publicKey);
-  jwk.d = uint8ArrayToB64(privateKey, true);
+  jwk.d = uint8ArrayToBase64(privateKey, true);
   return jwk;
 }

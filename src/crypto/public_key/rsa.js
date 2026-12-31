@@ -22,7 +22,7 @@
  */
 import { getRandomBigInteger } from '../random.js';
 import * as util from '../../util.ts';
-import { uint8ArrayToB64, b64ToUint8Array } from '../../encoding/base64.js';
+import { uint8ArrayToBase64, base64ToUint8Array } from '../../encoding/base64.ts';
 import { emsaEncode, emeEncode, emeDecode } from '../pkcs1.js';
 import enums from '../../enums.ts';
 import { bigIntToUint8Array, bitLength, byteLength, mod, modExp, modInv, uint8ArrayToBigInt } from '../biginteger.ts';
@@ -318,16 +318,16 @@ function privateToJWK(n, e, d, p, q, u) {
   dq = bigIntToUint8Array(dq);
   return {
     kty: 'RSA',
-    n: uint8ArrayToB64(n, true),
-    e: uint8ArrayToB64(e, true),
-    d: uint8ArrayToB64(d, true),
+    n: uint8ArrayToBase64(n, true),
+    e: uint8ArrayToBase64(e, true),
+    d: uint8ArrayToBase64(d, true),
     // switch p and q
-    p: uint8ArrayToB64(q, true),
-    q: uint8ArrayToB64(p, true),
+    p: uint8ArrayToBase64(q, true),
+    q: uint8ArrayToBase64(p, true),
     // switch dp and dq
-    dp: uint8ArrayToB64(dq, true),
-    dq: uint8ArrayToB64(dp, true),
-    qi: uint8ArrayToB64(u, true),
+    dp: uint8ArrayToBase64(dq, true),
+    dq: uint8ArrayToBase64(dp, true),
+    qi: uint8ArrayToBase64(u, true),
     ext: true
   };
 }
@@ -340,8 +340,8 @@ function privateToJWK(n, e, d, p, q, u) {
 function publicToJWK(n, e) {
   return {
     kty: 'RSA',
-    n: uint8ArrayToB64(n, true),
-    e: uint8ArrayToB64(e, true),
+    n: uint8ArrayToBase64(n, true),
+    e: uint8ArrayToBase64(e, true),
     ext: true
   };
 }
@@ -349,13 +349,13 @@ function publicToJWK(n, e) {
 /** Convert JWK private key to OpenPGP private key params */
 function jwkToPrivate(jwk, e) {
   return {
-    n: b64ToUint8Array(jwk.n),
+    n: base64ToUint8Array(jwk.n, true),
     e: bigIntToUint8Array(e),
-    d: b64ToUint8Array(jwk.d),
+    d: base64ToUint8Array(jwk.d, true),
     // switch p and q
-    p: b64ToUint8Array(jwk.q),
-    q: b64ToUint8Array(jwk.p),
+    p: base64ToUint8Array(jwk.q, true),
+    q: base64ToUint8Array(jwk.p, true),
     // Since p and q are switched in places, u is the inverse of jwk.q
-    u: b64ToUint8Array(jwk.qi)
+    u: base64ToUint8Array(jwk.qi, true)
   };
 }
